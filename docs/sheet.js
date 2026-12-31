@@ -64,7 +64,7 @@ export function netSheet(s, opts = {}) {
   body += `<rect x="${plan.x0 + 0.5}" y="${plan.y0 + 0.5}" width="${plan.w}" height="${plan.h}" fill="none" stroke="${RULE}"/>`;
   body += `<rect x="${section.x0 + 0.5}" y="${section.y0 + 0.5}" width="${section.w}" height="${section.h}" fill="none" stroke="${RULE}"/>`;
   body += text(plan.x0, plan.y0 - 14, `plan / ${s.p.preset} / ${invert ? "vault" : "hanging net"}`, 10, INK2);
-  body += text(plan.x0 + plan.w, plan.y0 - 14, "benmicallef / form-finding / drawn by the model", 10, INK2, "end");
+  body += text(plan.x0 + plan.w, plan.y0 - 14, "benmicallef / form-finding", 10, INK2, "end");
   body += text(section.x0, section.y0 - 8, `section / all members projected on x–z / line weight by force (max ${f1(r.maxForce)} N)`, 10, INK2);
   // support plane in the section
   body += `<line x1="${section.x0}" y1="${Z(0)}" x2="${section.x0 + section.w}" y2="${Z(0)}" stroke="${INK3}" stroke-dasharray="2 4"/>`;
