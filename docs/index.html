@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>form-finding / Benjamin Micallef</title>
+<meta name="description" content="A hanging net relaxed to equilibrium by dynamic relaxation and inverted to a compression-only vault: Hooke's inversion as Gaudí and Frei Otto used it. Drag the supports, add point loads, export the sheet and an OBJ.">
+<link rel="stylesheet" href="./style.css">
+<style>figure.demo .stage { max-height: none; cursor: crosshair; } figure.demo .stage svg { display: block; width: 100%; height: auto; }</style>
+</head>
+<body>
+<main>
+  <header class="site">
+    <h1>form-finding</h1>
+    <p class="meta">a hanging net relaxed to equilibrium, inverted to a compression-only vault / Hooke's inversion (1675), as Gaudí and Frei Otto used it / dynamic relaxation after Day (1965) / <a href="https://github.com/bamicallef35-netizen/form-finding">source</a> / <a href="https://benmicallef-site.vercel.app/">benmicallef</a></p>
+  </header>
+
+  <figure class="demo">
+    <div class="stage" id="stage" aria-label="plan and section of a hanging net or its inverted vault"></div>
+    <div class="controls">
+      <div class="group" id="presets">
+        <span class="lbl">boundary</span>
+        <button data-p="square" aria-pressed="true">square</button>
+        <button data-p="rectangle" aria-pressed="false">rectangle</button>
+        <button data-p="circle" aria-pressed="false">circle</button>
+        <button data-p="free" aria-pressed="false">free</button>
+      </div>
+      <div class="group">
+        <span class="lbl">density</span>
+        <input type="range" id="density" min="6" max="24" step="1" value="12">
+        <span id="densityv">12</span>
+      </div>
+      <div class="group" id="damping">
+        <span class="lbl">damping</span>
+        <button data-d="viscous" aria-pressed="true">viscous</button>
+        <button data-d="kinetic" aria-pressed="false">kinetic</button>
+      </div>
+      <div class="group">
+        <button id="invert" aria-pressed="false">invert view</button>
+        <button id="clear" aria-pressed="false">clear loads</button>
+        <button id="reset" aria-pressed="false">reset</button>
+      </div>
+      <div class="group">
+        <button id="sheet" aria-pressed="false">export sheet</button>
+        <button id="obj" aria-pressed="false">export OBJ</button>
+        <button id="json" aria-pressed="false">export JSON</button>
+      </div>
+    </div>
+    <div class="readout" id="readout">
+      <span class="k">residual</span> <span id="residual">–</span> <span class="k">N</span>
+      &nbsp; <span class="k">tolerance</span> <span id="tol">–</span> <span class="k">N</span>
+      &nbsp; <span class="k">max member force</span> <span id="maxf">–</span> <span class="k">N</span>
+      &nbsp; <span class="k">rise</span> <span id="rise">–</span> <span class="k">m</span>
+      &nbsp; <span class="k">steps</span> <span id="steps">0</span>
+      &nbsp; <span id="conv">relaxing</span>
+      <br>
+      <span class="k">reactions</span> <span id="react">–</span> <span class="k">N up against</span> <span id="load">–</span> <span class="k">N of load</span>
+      &nbsp; <span class="k">max horizontal reaction</span> <span id="thrust">–</span> <span class="k">N</span>
+      &nbsp; <span class="k">dt</span> <span id="dt">–</span> <span class="k">s</span>
+      &nbsp; <span class="k">nodes</span> <span id="nodes">–</span>
+      &nbsp; <span class="k">members</span> <span id="members">–</span>
+    </div>
+    <figcaption>plan above, section below. the net hangs from its supports (blue squares) under self-weight and relaxes while you watch; line weight is member force. in the plan, drag a support to move it; click anywhere else on the net to add a point load of five node-weights at the nearest node. invert view mirrors the found form in the support plane: every tension becomes a compression of the same size, the vertical reactions are unchanged, and the horizontal pull on each anchorage becomes an inward thrust of the same size on the abutment; the reaction arrows are drawn inclined, as the vector. export sheet downloads the drawing with its title block; export OBJ downloads the vault as a mesh in metres, z up (not opened in Rhino or Blender here).</figcaption>
+  </figure>
+
+  <section class="text">
+    <p>Each node carries a lumped mass and hangs under gravity; each member is a cable obeying Hooke's law, <code>T = EA (L − L0) / L0</code>, slack when shorter than its rest length. The net is released from its plan and integrated forward in fictitious time with viscous damping, or with kinetic damping in a one-step back-track variant: whenever the kinetic energy falls, the last move is undone and every velocity set to zero. It has converged when the largest residual force at any free node is below the tolerance, one thousandth of one node's weight. The time step is half the Gershgorin bound on the central-difference stability limit, <code>dt = 0.5 sqrt(2 m / K)</code> at the stiffest node; measured, the solver stops converging at between 1.8 and 3.2 times it, depending on the net and the damping.</p>
+    <p>Hooke's anagram of 1675, as Heyman reports it, reads <em>ut pendet continuum flexile, sic stabit contiguum rigidum inversum</em>: as hangs the flexible line, so but inverted will stand the rigid arch. Gaudí hung chains and weighted strings to find the Colònia Güell chapel; Frei Otto's institute at Stuttgart made hanging models a method. Here the inversion is a sign change on <code>z</code>, which is all it is: every member force is the same number with the opposite sign (tension to compression), the vertical reaction at each support is unchanged, and the horizontal reaction reverses: the outward pull of the hanging net on its anchorage is the inward thrust of the vault on its abutment, of the same magnitude.</p>
+    <h2>what this is not</h2>
+    <p>No material strength, no stability of a stone vault, no thickness, no limit analysis. The modern method for a compression-only network under a given plan is Block and Ochsendorf's Thrust Network Analysis (2007), which this does not reproduce: there the plan is fixed and the heights follow from the force densities; here the heights follow from a hanging net with given rest lengths, which is the older, Hookean route.</p>
+    <p class="meta">11 deterministic tests / zero dependencies / MIT / <a href="https://github.com/bamicallef35-netizen/form-finding">README and sources</a></p>
+  </section>
+</main>
+
+<script type="module">
+import { createNet, step, report, addLoad, clearLoads, moveNode, nearestNode, toOBJ, toJSON } from "./net.js";
+import { netSheet, frame } from "./sheet.js";
+
+const stage = document.getElementById("stage");
+const ui = {}; for (const id of ["residual", "tol", "maxf", "rise", "steps", "conv", "react", "load", "thrust", "dt", "nodes", "members"]) ui[id] = document.getElementById(id);
+let preset = "square", n = 12, kinetic = false, invert = false, state = null, drag = -1, lastT = -1, lastConv = null;
+const STEPS_PER_FRAME = 60;
+
+function build() { state = createNet({ preset, n, kinetic }); lastT = -1; }
+function draw() {
+  stage.innerHTML = netSheet(state, { invert, block: false });
+  const r = report(state);
+  ui.residual.textContent = r.residual.toExponential(2); ui.tol.textContent = state.tol.toExponential(1);
+  ui.maxf.textContent = r.maxForce.toFixed(1); ui.rise.textContent = r.rise.toFixed(3); ui.steps.textContent = state.t;
+  ui.conv.textContent = r.diverged ? "diverged" : r.converged ? "converged" : "relaxing"; ui.conv.style.color = r.converged ? "" : "var(--accent)";
+  ui.react.textContent = r.reactionSum[2].toFixed(1); ui.load.textContent = (-r.totalLoad[2]).toFixed(1); ui.thrust.textContent = r.maxThrust.toFixed(1);
+  ui.dt.textContent = state.dt.toExponential(2); ui.nodes.textContent = state.n; ui.members.textContent = state.m;
+  lastT = state.t; lastConv = r.converged;
+}
+function loop() {
+  if (!state.converged) for (let i = 0; i < STEPS_PER_FRAME && !state.converged; i++) step(state);
+  if (state.t !== lastT || state.converged !== lastConv) draw();
+  requestAnimationFrame(loop);
+}
+// pointer: the svg's viewBox is in sheet pixels; map the pointer into it, then into metres
+function toPlan(ev) {
+  const svg = stage.querySelector("svg"); if (!svg) return null;
+  const box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  const px = ((ev.clientX - box.left) / box.width) * vb.width, py = ((ev.clientY - box.top) / box.height) * vb.height;
+  const F = frame(state);
+  if (py > F.plan.y0 + F.plan.h + 4) return null;   // the section is not editable
+  return F.toPlan(px, py);
+}
+stage.addEventListener("pointerdown", (ev) => {
+  const q = toPlan(ev); if (!q) return;
+  const k = nearestNode(state, q[0], q[1], 0.6 * state.p.span / (n - 1));
+  if (k < 0) return;
+  if (state.fixed[k]) { drag = k; stage.setPointerCapture(ev.pointerId); }
+  else { addLoad(state, k, -5 * state.p.mass * state.p.g); lastT = -1; }
+});
+stage.addEventListener("pointermove", (ev) => {
+  if (drag < 0) return; const q = toPlan(ev); if (!q) return;
+  const F = frame(state);
+  moveNode(state, drag, Math.max(F.plan.cx + 0.1, Math.min(-F.plan.cx - 0.1, q[0])), Math.max(F.plan.cy + 0.1, Math.min(-F.plan.cy - 0.1, q[1])), 0);
+  lastT = -1;
+});
+const endDrag = (ev) => { if (drag >= 0) { drag = -1; try { stage.releasePointerCapture(ev.pointerId); } catch {} } };
+stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+
+const press = (group, attr, cb) => document.getElementById(group).addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  e.currentTarget.querySelectorAll("button").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+  cb(b.dataset[attr]);
+});
+press("presets", "p", (v) => { preset = v; build(); });
+press("damping", "d", (v) => { kinetic = v === "kinetic"; build(); });
+const density = document.getElementById("density");
+density.addEventListener("input", () => { n = parseInt(density.value); document.getElementById("densityv").textContent = n; build(); });
+const invertBtn = document.getElementById("invert");
+invertBtn.addEventListener("click", () => { invert = !invert; invertBtn.setAttribute("aria-pressed", String(invert)); lastT = -1; });
+document.getElementById("clear").addEventListener("click", () => { clearLoads(state); lastT = -1; });
+document.getElementById("reset").addEventListener("click", build);
+function download(text, name, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+document.getElementById("sheet").addEventListener("click", () => download(netSheet(state, { invert }), `form-finding-${preset}-${invert ? "vault" : "net"}-step${state.t}.svg`, "image/svg+xml"));
+document.getElementById("obj").addEventListener("click", () => download(toOBJ(state, { invert: true }), `form-finding-${preset}-vault.obj`, "text/plain"));
+document.getElementById("json").addEventListener("click", () => download(JSON.stringify(toJSON(state), null, 1), `form-finding-${preset}.json`, "application/json"));
+build(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
